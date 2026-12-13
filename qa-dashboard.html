@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AcademyBugs і Swagger Petstore · ІПЗ-4.01</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f4f5f0;color:#172e2b;font:15px/1.4 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main {max-width:1240px;margin:auto;padding:25px 32px}
+header,.row {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header {border-bottom:2px solid #24443d;padding-bottom:13px}
+h1,h2,p {margin:0}
+h1,h2 {font-family:Georgia,serif;font-weight:400;line-height:1.15}
+h1 {font-size:clamp(29px,3.6vw,40px);letter-spacing:-1px}
+h2 {font-size:23px}
+.sub,footer,.stamp {color:#445d56;font-size:13px}
+.sub {margin-top:6px}
+.stamp {text-align:right}
+a {color:#195e50;text-underline-offset:3px}
+button {background:white;font:600 12px/1.4 "Segoe UI",Arial,sans-serif;cursor:pointer;color:#24443d;border:1px solid #c4d3ca;padding:5px 9px}
+button:first-child {border-radius:6px 0 0 6px}
+button:last-child {border-radius:0 6px 6px 0}
+button[aria-pressed=true] {color:white;background:#18594e;border-color:#18594e}
+button:focus-visible {outline:3px solid #be622d;outline-offset:2px}
+.switch {display:flex}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0 12px}
+section {min-width:0;border:1px solid #d5ddd5;border-radius:10px;background:white;padding:17px 20px}
+svg {display:block;width:100%;height:auto}
+svg text {font:13px "Segoe UI",Arial,sans-serif;fill:#233b35}
+.keys {display:flex;flex-wrap:wrap;gap:4px 13px;color:#364d47;font-size:12px;margin-top:6px}
+.keys span::before {content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--color);margin-right:5px}
+#rings {display:flex;justify-content:space-evenly;gap:18px;margin:16px 0 12px}
+.ring {display:flex;align-items:center;gap:10px}
+.ring svg {width:86px}
+.ring text {font-size:22px;font-weight:600}
+.ring small {display:block;color:#496058}
+#bugs svg {max-height:125px}
+#latency {margin:4px 0}
+.kpis {display:flex;align-items:center;gap:23px;margin:14px 0 8px}
+.kpis svg {width:100px;height:100px}
+.big {display:block;font:32px/1.2 Georgia,serif;color:#19594c}
+table {width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+th,td {border-bottom:1px solid #d9e2db;text-align:right;padding:4px 3px}
+th:first-child,td:first-child {text-align:left}
+#verdict {font-weight:600;color:#175849}
+#links {line-height:1.7}
+@media(max-width:850px) {.grid{grid-template-columns:1fr}.stamp{text-align:left}main{padding:16px}}
+@media(max-width:490px) {section{padding:14px 12px}.ring{flex-direction:column;text-align:center}.ring svg{width:72px}.kpis{gap:11px}.kpis svg{width:69px}.big{font-size:24px}th,td{font-size:11px;padding:4px 1px}}
+@media print {main{padding:0}.grid{grid-template-columns:1fr 1fr}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>AcademyBugs і Swagger Petstore</h1><p class="sub">ІПЗ-4.01 · Окремі прогони до об’єднання гілок</p></div>
+  <div class="stamp">Лемішко Денис · учасник 4<br><b id="date"></b></div>
+</header>
+<div class="grid">
+  <section>
+    <div class="row"><h2>Автотести Playwright</h2>
+      <div class="switch" aria-label="Джерело прогонів" role="group">
+        <button data-scope="all" aria-pressed="true">Усі прогони</button>
+        <button data-scope="ci" aria-pressed="false">Лише CI</button>
+      </div>
+    </div>
+    <p class="sub" id="runs"></p>
+    <div id="rings" aria-live="polite"></div>
+    <div class="keys"><span style="--color:#197563">Passed</span><span style="--color:#bd4a35">Failed</span><span style="--color:#8c9993">Skipped</span></div>
+    <p id="links" class="sub">GitHub Actions · <a href="https://github.com/Akella55505/software-testing-team-project/actions/runs/48274761362">Кошик</a> · <a href="https://github.com/Akella55505/software-testing-team-project/actions/runs/49002139227">Каталог</a> · <a href="https://github.com/Akella55505/software-testing-team-project/actions/runs/48759242973">API /pet</a></p>
+    <p class="sub" id="storeCheck"></p>
+  </section>
+  <section>
+    <h2>Дефекти за критичністю</h2>
+    <p class="sub">5 карток у командному звіті · 4 UI та 1 API.</p>
+    <div id="bugs"></div>
+    <div class="keys"><span style="--color:#294f6b">UI Frontend</span><span style="--color:#67a99b">Backend API</span></div>
+    <p class="sub">Critical — BR-002 (кошик), BR-004 (валюта). Major — BR-001 (посилання), BR-003 (пагінація), BR-005 (поле photoUrls).</p>
+  </section>
+  <section>
+    <h2>Час відповіді API, мс</h2>
+    <p class="sub" id="environment"></p>
+    <div id="latency"></div>
+    <div class="keys"><span style="--color:#294f6b">5 зап./с</span><span style="--color:#67a99b">50 зап./с</span><span style="--color:#ae432e">p95 і max · 5 зап./с</span><span style="--color:#e99945">p95 і max · 50 зап./с</span></div>
+    <table id="numbers"></table>
+    <p class="sub">Шкала log(1 + мс). Пунктир позначає поріг для p95.</p>
+  </section>
+  <section>
+    <div class="row"><h2>Надійність API</h2>
+      <div class="switch" aria-label="Профіль навантаження" role="group">
+        <button data-phase="warmup" aria-pressed="false">Warm-up</button>
+        <button data-phase="stress" aria-pressed="true">Stress</button>
+      </div>
+    </div>
+    <p id="profile" class="sub"></p>
+    <div class="kpis" id="rel" aria-live="polite"></div>
+    <div class="keys"><span style="--color:#197563">HTTP 200</span><span style="--color:#bd4a35">ETIMEDOUT</span><span style="--color:#a9772d">Інші відмови</span></div>
+    <table id="counts"></table>
+    <p id="rate" class="sub"></p>
+    <p id="verdict" class="sub"></p>
+  </section>
+</div>
+<footer>SLA для кожної фази · p95 ≤ 500 мс і частка невдалих запитів &lt; 1%. Результати стосуються локального контейнера Petstore.</footer>
+</main>
+<script id="measurements" type="application/json">{"warmup":{"name":"warmup","rate":5,"seconds":10,"sent":50,"ok":50,"timeouts":0,"other":0,"rps":5.430060816681147,"reportedRps":5,"elapsedMs":9208,"min":1,"median":3,"mean":3.2,"p95":6,"max":7,"runner":"Artillery","target":"Swagger Petstore v2 у Docker","timestamp":"2026-12-13T10:09:50.203Z"},"stress":{"name":"stress","rate":50,"seconds":20,"sent":1000,"ok":1000,"timeouts":0,"other":0,"rps":48.880633493010066,"reportedRps":50,"elapsedMs":20458,"min":0,"median":2,"mean":1.7,"p95":3,"max":22,"runner":"Artillery","target":"Swagger Petstore v2 у Docker","timestamp":"2026-12-13T10:10:07.268Z"},"source":"Swagger Petstore v2 у Docker · Artillery","storeTests":{"passed":2,"failed":0,"skipped":0}}</script>
+<script>
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId('measurements').textContent);
+const phases = [data.warmup, data.stress];
+const format = (v, decimals = 2) => Number.isFinite(v)
+  ? v.toLocaleString('uk-UA', {minimumFractionDigits: decimals, maximumFractionDigits: decimals})
+  : 'н/д';
+function plot(label, width, height, body) {
+  return '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + label + '">' + body + '</svg>';
+}
+function textAt(x, y, label, anchor = 'middle') {
+  return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+label+'</text>';
+}
+function bar(x, y, width, height, color) {
+  return '<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="2" fill="'+color+'"/>';
+}
+function pie(values, colors, donut, label) {
+  const total = values.reduce((a,b) => a+b, 0);
+  let offset = 0;
+  let body = '';
+  values.forEach((value, i) => {
+    if (!value) return;
+    const share = 100 * value / total;
+    const radius = donut ? 40 : 25;
+    const width = donut ? 12 : 50;
+    body += '<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="'+colors[i]+'" stroke-width="'+width+
+      '" pathLength="100" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-offset)+
+      '" transform="rotate(-90 50 50)"/>';
+    offset += share;
+  });
+  if (donut) body += textAt(50, 57, values[0]+'/'+total);
+  return plot(label, 100, 100, body);
+}
+function showTests(scope) {
+  const ui = [4, 0, 0];
+  const api = [2, 0, 0];
+  const local = data.storeTests;
+  if (scope === 'all' && local) {
+    api[0] += local.passed;
+    api[1] += local.failed;
+    api[2] += local.skipped;
+  }
+  byId('runs').textContent = scope === 'all' && local
+    ? '4 UI та 2 API у трьох PR. Ще 2 API локально в Docker.'
+    : 'Окремі прогони GitHub Actions для PR №2, №3 та №4.';
+  byId('storeCheck').textContent = scope === 'ci' ? 'Тести /store виключено з цього підрахунку.' : local
+    ? 'Docker · /store — ' + local.passed + ' Passed, ' + local.failed + ' Failed, ' + local.skipped + ' Skipped.'
+    : 'Для цього запуску відсутній протокол /store.';
+  byId('rings').innerHTML = [['UI',ui],['API',api]].map(([name, values]) => {
+    const result = values.join(' / ');
+    return '<div class="ring">'+pie(values,['#197563','#bd4a35','#8c9993'],true,name+' '+result)+
+      '<div><b>'+name+'</b><small>'+result+'</small></div></div>';
+  }).join('');
+}
+function showDefects() {
+  let body = '';
+  const defects = [['Critical',2,0],['Major',2,1],['Minor',0,0]];
+  defects.forEach(([label,ui,api],i) => {
+    const x = 77 + i*150;
+    body += bar(x-25,87-ui*32,22,ui*32,'#294f6b') + bar(x+3,87-api*32,22,api*32,'#67a99b');
+    body += textAt(x-14,80-ui*32,ui) + textAt(x+14,80-api*32,api) + textAt(x,107,label);
+  });
+  byId('bugs').innerHTML = plot('UI — два Critical і два Major. API — один Major.',460,114,body);
+}
+function showLatency() {
+  const keys = ['min','median','mean','p95','max'];
+  const max = Math.max(620, ...phases.flatMap(v => keys.map(k => v[k] || 0)));
+  const height = value => 100*Math.log1p(value)/Math.log1p(max);
+  let body = '';
+  for (const tick of [0,1,5,20,100,500]) {
+    const y = 126 - height(tick);
+    body += '<line x1="38" x2="458" y1="'+y+'" y2="'+y+'" stroke="'+
+      (tick === 500 ? '#a53f33' : '#d9e2db')+'" stroke-dasharray="'+(tick===500?'5 4':'0')+'"/>';
+    body += textAt(32,y+4,tick,'end');
+    if (tick === 500) body += textAt(457,y-7,'SLA 500 мс','end');
+  }
+  keys.forEach((key,i) => {
+    const x = 82+i*82;
+    const colors = i < 3 ? ['#294f6b','#67a99b'] : ['#ae432e','#e99945'];
+    phases.forEach((phase,j) => {
+      if (!Number.isFinite(phase[key])) return;
+      const h = height(phase[key]);
+      body += bar(x-20+21*j,126-h,18,h,colors[j]);
+    });
+    body += textAt(x,144,key);
+  });
+  byId('latency').innerHTML = plot('Затримка у мілісекундах за двома профілями',464,150,body);
+  byId('numbers').innerHTML = '<tr><th>зап./с</th>'+keys.map(k => '<th>'+k+'</th>').join('')+'</tr>'+
+    phases.map(v => '<tr><th>'+v.rate+'</th>'+keys.map(k => '<td>'+format(v[k])+'</td>').join('')+'</tr>').join('');
+}
+function showReliability(key) {
+  const v = data[key];
+  byId('profile').textContent = 'GET /v2/store/inventory · '+v.rate+' зап./с · '+v.seconds+' с';
+  byId('rel').innerHTML = pie([v.ok,v.timeouts,v.other],['#197563','#bd4a35','#a9772d'],false,'Успішність запитів')+
+    '<div><span class="big">'+format(100*v.ok/v.sent,1)+'%</span>HTTP 200</div>'+
+    '<div><span class="big">'+format(v.rps)+'</span>фактично, зап./с</div>';
+  const rows = [['HTTP 200',v.ok],['ETIMEDOUT',v.timeouts],['Інші відмови',v.other]];
+  byId('counts').innerHTML = '<tr><th>Результат</th><th>Запити</th><th>Частка</th></tr>'+
+    rows.map(([name,n]) => '<tr><td>'+name+'</td><td>'+n+'</td><td>'+format(n*100/v.sent)+'%</td></tr>').join('');
+  byId('rate').textContent = 'Artillery — '+v.reportedRps+' зап./с. За час між першою та останньою метриками — '+
+    v.sent+' запитів за '+format(v.elapsedMs/1000,3)+' с.';
+  const passed = v.sent === v.rate*v.seconds && Number.isFinite(v.p95) && v.p95 <= 500 && (v.sent-v.ok)/v.sent < 0.01;
+  byId('verdict').textContent = (passed?'SLA виконано':'SLA не підтверджено')+' · p95 '+format(v.p95)+' мс · відмови '+format(100*(v.sent-v.ok)/v.sent)+'%';
+}
+function bindSwitch(attribute, render) {
+  const buttons = document.querySelectorAll('button[data-'+attribute+']');
+  buttons.forEach(button => button.addEventListener('click', () => {
+    buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    render(button.dataset[attribute]);
+  }));
+}
+byId('date').textContent = data.warmup.timestamp ? new Date(data.warmup.timestamp).toLocaleDateString('uk-UA',{timeZone:'Europe/Kyiv'}) : '';
+byId('environment').textContent = data.source;
+bindSwitch('scope', showTests);
+bindSwitch('phase', showReliability);
+showTests('all');
+showDefects();
+showLatency();
+showReliability('stress');
+</script>
+</body>
+</html>

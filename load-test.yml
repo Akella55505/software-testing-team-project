@@ -1,0 +1,27 @@
+config:
+  target: "http://127.0.0.1:18080"
+  http:
+    timeout: 5
+  defaults:
+    headers:
+      api_key: "special-key"
+  phases:
+    - name: Warm-up
+      duration: 10
+      arrivalRate: 5
+  environments:
+    warmup:
+      phases:
+        - name: Warm-up
+          duration: 10
+          arrivalRate: 5
+    stress:
+      phases:
+        - name: Stress
+          duration: 20
+          arrivalRate: 50
+scenarios:
+  - name: Inventory
+    flow:
+      - get:
+          url: "/v2/store/inventory"
